@@ -108,6 +108,12 @@
 .bgnote{font-size:12.5px;margin-top:5px;color:var(--muted)}
 .hbud{display:grid;gap:4px;width:100%;text-align:right;margin:0 0 12px;padding:11px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
 .hbud .hbt{font-size:13.5px}.hbud .bgbar{margin-top:2px}
+@media (min-width:900px){ .dgrid > .hscroll{grid-column:1/-1} .dgrid > .hscroll{grid-column:1/-1} .hscroll{flex-wrap:wrap;overflow:visible;scroll-snap-type:none} .hacct{flex:1 1 150px;max-width:260px} nav.tabs{padding-inline:14px 16px} }
+@media (min-width:900px){ nav.tabs .wrap{min-height:100%}
+ nav.tabs #sideEye,nav.tabs #sideLock,nav.tabs #sideOut{order:90;justify-content:flex-start!important;background:none!important;color:var(--muted)!important;font-size:13.5px!important;font-weight:600;padding:8px 12px!important;margin:0!important;border-radius:10px}
+ nav.tabs #sideEye{margin-top:auto!important;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:14px!important}
+ nav.tabs #sideEye:hover,nav.tabs #sideLock:hover,nav.tabs #sideOut:hover{background:var(--sunk)!important;color:var(--ink)!important}
+ nav.tabs #sideOut:hover{color:var(--exp)!important} }
 /* v5.0 mobile polish */
 .more-grp>.grp-items{display:block!important}
 .more-grp{margin-bottom:6px}
@@ -1169,8 +1175,10 @@ function themeApply(accent,mode,silent){ THEME.accent=THEMES.some(t=>t[0]===acce
   let m=document.querySelector('meta[name="theme-color"]'); if(!m){ m=document.createElement('meta'); m.name='theme-color'; document.head.appendChild(m); } m.content=dark?'#0B0C10':'#EDF0F7';
   if(!silent&&typeof renderThemeCard==='function') renderThemeCard(); else if(typeof renderThemeCard==='function'&&document.getElementById('themeCard')&&!document.getElementById('v-backup').hidden) renderThemeCard(); }
 try{ const t=JSON.parse(localStorage.getItem('mf-theme')||'null'); if(t) themeApply(t.accent,t.mode,true); }catch(e){}
-const APP_VERSION = '5.1';
+const APP_VERSION = '5.1.2';
 const CHANGELOG = [
+ ['5.1.2','6 ديسمبر 2026',['أزرار الإخفاء والقفل والخروج في القائمة الجانبية صارت روابط هادئة أسفل القائمة بدل أزرار رمادية كبيرة، وبقي «حركة جديدة» وحده بارزاً']],
+ ['5.1.1','6 ديسمبر 2026',['على شاشة الكمبيوتر صارت بطاقات الحسابات تنزل في صفوف بدل ما تُقصّ من الجنب، وهامش القائمة الجانبية أوسع']],
  ['5.1','6 ديسمبر 2026',['تبويب «الميزانية» في التقارير: حدّد سقفاً شهرياً لكل فئة وشاهد المصروف الفعلي بشريط يتحول للبرتقالي عند 80% وللأحمر عند التجاوز، وسطر صغير في الرئيسية يلخّص الوضع','تنبيهات الالتزامات: من الإعدادات فعّل التنبيهات، وتصلك رسالة عند فتح المحفظة إذا فيه التزام متأخر أو يستحق خلال يومين (مرة واحدة في اليوم لكل التزام)','أيقونة لكل فئة في التقارير وتفصيل الفئات وأكبر الحركات']],
  ['5.0','6 ديسمبر 2026',['شاشة «حركة جديدة» أبسط: اختيار مصروف أو دخل أو تحويل، والمبلغ كبير، والفئة بأيقونات، والحساب بلمسة، وزر «حفظ وإضافة أخرى»','الرئيسية أقصر: الرصيد والمتاح للصرف والحسابات والالتزامات القريبة وآخر الحركات','صفحة «التقارير» تجمع نظرة عامة والشهر والسنوات والفئات، والفلاتر خلف زر «تصفية»','سجل الحركات مجمّع بالأيام، والالتزامات والحسابات بتفاصيل تُفتح عند الحاجة','أسماء القوائم موحّدة: السلف، المصاريف المشتركة، البطاقات الائتمانية']],
  ['4.9','28 نوفمبر 2026',['بنود الشيت القديم التي لا يُعرف مصدر صرفها تُصنَّف «أخرى» بدل التخمين (كانت تُحسب طعاماً وبقالة)، وتظهر بكلمة «قديم» في الحركات والتقرير، مع سطر يوضح قيمتها في التقرير.']],
