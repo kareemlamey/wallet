@@ -1,5 +1,5 @@
 // يحفظ ملفات المحفظة لتفتح بسرعة وبدون إنترنت. الصفحة نفسها تُجلب من الشبكة أولاً لتصل التحديثات.
-const V='wallet-v8';
+const V='wallet-v9';
 const SHELL=['./','index.html','cloud.js','config.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting())); });

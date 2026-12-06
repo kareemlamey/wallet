@@ -114,6 +114,9 @@
  nav.tabs #sideEye{margin-top:auto!important;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:14px!important}
  nav.tabs #sideEye:hover,nav.tabs #sideLock:hover,nav.tabs #sideOut:hover{background:var(--sunk)!important;color:var(--ink)!important}
  nav.tabs #sideOut:hover{color:var(--exp)!important} }
+html.sheet-lock,html.sheet-lock body{overflow:hidden;overscroll-behavior:none}
+.sheet-bg,.pick-bg{overscroll-behavior:contain;touch-action:none}.sheet,.pick-panel{overscroll-behavior:contain;touch-action:pan-y}
+.sheet .grab{width:48px;height:5px;margin:6px auto 10px}
 /* v5.0 mobile polish */
 .more-grp>.grp-items{display:block!important}
 .more-grp{margin-bottom:6px}
@@ -1175,8 +1178,9 @@ function themeApply(accent,mode,silent){ THEME.accent=THEMES.some(t=>t[0]===acce
   let m=document.querySelector('meta[name="theme-color"]'); if(!m){ m=document.createElement('meta'); m.name='theme-color'; document.head.appendChild(m); } m.content=dark?'#0B0C10':'#EDF0F7';
   if(!silent&&typeof renderThemeCard==='function') renderThemeCard(); else if(typeof renderThemeCard==='function'&&document.getElementById('themeCard')&&!document.getElementById('v-backup').hidden) renderThemeCard(); }
 try{ const t=JSON.parse(localStorage.getItem('mf-theme')||'null'); if(t) themeApply(t.accent,t.mode,true); }catch(e){}
-const APP_VERSION = '5.1.2';
+const APP_VERSION = '5.1.3';
 const CHANGELOG = [
+ ['5.1.3','6 ديسمبر 2026',['القوائم السفلية تُغلق بالسحب لأسفل، والخلفية لا تتحرك وهي مفتوحة. زر ✕ والضغط خارج القائمة يعملان كما كانا']],
  ['5.1.2','6 ديسمبر 2026',['أزرار الإخفاء والقفل والخروج في القائمة الجانبية صارت روابط هادئة أسفل القائمة بدل أزرار رمادية كبيرة، وبقي «حركة جديدة» وحده بارزاً']],
  ['5.1.1','6 ديسمبر 2026',['على شاشة الكمبيوتر صارت بطاقات الحسابات تنزل في صفوف بدل ما تُقصّ من الجنب، وهامش القائمة الجانبية أوسع']],
  ['5.1','6 ديسمبر 2026',['تبويب «الميزانية» في التقارير: حدّد سقفاً شهرياً لكل فئة وشاهد المصروف الفعلي بشريط يتحول للبرتقالي عند 80% وللأحمر عند التجاوز، وسطر صغير في الرئيسية يلخّص الوضع','تنبيهات الالتزامات: من الإعدادات فعّل التنبيهات، وتصلك رسالة عند فتح المحفظة إذا فيه التزام متأخر أو يستحق خلال يومين (مرة واحدة في اليوم لكل التزام)','أيقونة لكل فئة في التقارير وتفصيل الفئات وأكبر الحركات']],
@@ -2371,11 +2375,11 @@ function pickerItems(side){ const sv=savCalc(), out=[]; const isFrom=side==='fro
   [['SA','بنوك سعودية','بنوك'],['SA','محافظ سعودية','محافظ إلكترونية'],['EG','بنوك مصرية','بنوك'],['EG','محافظ مصرية','محافظ إلكترونية']].forEach(([c,g,k])=>BANKS[c][k].forEach(b=>{ if(!owned.has(norm(b))) out.push({g,ep:{t:'nb',country:c,prov:b},l:b,s:`حساب جديد بال${c==='SA'?'ريال':'جنيه'}`,kw:''}); }));
   return out; }
 function openPicker(side){ MV.picking=side; let bg=$('#pickBg'); if(!bg){ bg=document.createElement('div'); bg.id='pickBg'; bg.className='pick-bg'; document.body.appendChild(bg);
-    bg.addEventListener('click',e=>{ if(e.target===bg||e.target.closest('.pick-x')) closePicker(); }); }
+    bg.addEventListener('click',e=>{ if(e.target===bg||e.target.closest('.pick-x')) closePicker(); }); swipeClose(bg,bg.querySelector('.pick-panel'),()=>closePicker()); }
   bg.innerHTML=`<div class="pick-panel" role="dialog" aria-modal="true" aria-label="${side==='from'?'من أين؟':'إلى أين؟'}"><div class="sheet-head"><h2>${side==='from'?'من أين خرج المال؟':'إلى أين ذهب المال؟'}</h2><button type="button" class="sheet-x pick-x" aria-label="إغلاق">✕</button></div>
     <input class="quick" id="pickQ" placeholder="ابحث: حساب، بنك، شخص، التزام…" aria-label="بحث"><div class="pick-list" id="pickList"></div></div>`;
   requestAnimationFrame(()=>bg.classList.add('on')); const q=$('#pickQ'); q.addEventListener('input',()=>pickerList(side)); pickerList(side); if(window.matchMedia('(min-width:900px)').matches) q.focus(); }
-function closePicker(){ const bg=$('#pickBg'); if(bg){ bg.classList.remove('on'); setTimeout(()=>bg.remove(),200); } MV.picking=null; }
+function closePicker(){ const bg=$('#pickBg'); if(bg){ bg.classList.remove('on'); setTimeout(()=>{ bg.remove(); syncLock(); },200); } MV.picking=null; }
 function pickerList(side){ const q=norm($('#pickQ').value), all=pickerItems(side); let items=q?all.filter(x=>norm(x.l+' '+x.kw+' '+x.g).includes(q)):all;
   if(q&&!all.some(x=>x.ep.t==='pr'&&norm(x.l)===q)) items=items.concat([{g:'الأشخاص',ep:{t:'pr',name:$('#pickQ').value.trim()},l:`شخص: ${$('#pickQ').value.trim()}`,s:'شخص جديد',kw:''}]);
   const groups=[...new Set(items.map(x=>x.g))]; PICK_ITEMS=items;
@@ -2793,14 +2797,28 @@ function navOpen(i,on){ if(i<0) return; on?NAV_OPEN.add(i):NAV_OPEN.delete(i); n
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-tog]'); if(!t) return; const i=+t.dataset.tog; navOpen(i,!NAV_OPEN.has(i)); });
 // sheets: forms are moved into the sheet while open and returned to their place after
 const SHEET={bg:null,home:null,node:null};
+
+// سحب لأسفل لإغلاق القوائم + منع تحريك الخلفية
+function syncLock(){ setTimeout(()=>{ document.documentElement.classList.toggle('sheet-lock',!!document.querySelector('.sheet-bg,.pick-bg')); },30); }
+function swipeClose(bg,panel,close){
+  let y0=0,dy=0,t0=0,on=false;
+  const free=el=>{ for(let n=el;n&&n!==bg;n=n.parentElement){ if(n.scrollTop>0) return false; } return true; };
+  bg.addEventListener('touchmove',e=>{ if(e.target===bg) e.preventDefault(); },{passive:false});
+  panel.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ on=false; return; } on=free(e.target); y0=e.touches[0].clientY; dy=0; t0=Date.now(); },{passive:true});
+  panel.addEventListener('touchmove',e=>{ if(!on) return; dy=e.touches[0].clientY-y0; if(dy>0){ if(e.cancelable) e.preventDefault(); panel.style.transition='none'; panel.style.transform=`translateY(${dy}px)`; bg.style.transition='none'; bg.style.opacity=Math.max(.2,1-dy/420); } else { dy=0; panel.style.transform=''; } },{passive:false});
+  const end=()=>{ if(!on) return; on=false; const v=dy/Math.max(1,Date.now()-t0);
+    if(dy>110||(dy>40&&v>.5)){ panel.style.transition='transform .22s ease-out'; panel.style.transform='translateY(110%)'; bg.style.transition='opacity .22s'; bg.style.opacity=0; setTimeout(close,170); }
+    else if(dy>0){ panel.style.transition='transform .25s ease-out'; panel.style.transform=''; bg.style.transition='opacity .2s'; bg.style.opacity=''; setTimeout(()=>{ panel.style.transition=''; bg.style.transition=''; },260); } dy=0; };
+  panel.addEventListener('touchend',end); panel.addEventListener('touchcancel',end); }
 function openSheet(node,title){ closeSheet(true); const bg=document.createElement('div'); bg.className='sheet-bg';
   bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="sheet-head"><h2>${esc(title)}</h2><button type="button" class="sheet-x" aria-label="اقفل">✕</button></div><div class="sheet-body"></div></div>`;
   document.body.appendChild(bg); if(node){ SHEET.home=document.createComment('sheet-home'); node.parentNode.insertBefore(SHEET.home,node); bg.querySelector('.sheet-body').appendChild(node); SHEET.node=node; }
   SHEET.bg=bg; requestAnimationFrame(()=>bg.classList.add('on'));
   bg.addEventListener('click',e=>{ if(e.target===bg||e.target.closest('.sheet-x')) closeSheet(); });
+  swipeClose(bg,bg.querySelector('.sheet'),()=>closeSheet()); syncLock();
   setTimeout(()=>{ const f=bg.querySelector('input:not([type=checkbox]):not([type=date]),select'); if(f&&window.matchMedia('(min-width:900px)').matches) f.focus(); },350); return bg; }
 function closeSheet(instant){ const bg=SHEET.bg; if(!bg) return; if(SHEET.node&&SHEET.home){ SHEET.home.parentNode.insertBefore(SHEET.node,SHEET.home); SHEET.home.remove(); }
-  SHEET.bg=SHEET.node=SHEET.home=null; if(instant){ bg.remove(); return; } bg.classList.remove('on'); setTimeout(()=>bg.remove(),260); }
+  SHEET.bg=SHEET.node=SHEET.home=null; if(instant){ bg.remove(); syncLock(); return; } bg.classList.remove('on'); setTimeout(()=>{ bg.remove(); syncLock(); },260); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
 function guardOpen(f){ S.opening=true; try{ f(); } finally{ S.opening=false; } }
 const salTo=()=>{ const d=defaultPlace(); return d?{t:'pl',id:d.id}:null; };
